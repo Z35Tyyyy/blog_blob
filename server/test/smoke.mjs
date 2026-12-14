@@ -208,6 +208,7 @@ try {
   });
   r = await call(`/api/posts/${id}/publish`, { method: 'POST' });
   check('publish queues without any token', r.status === 200 && r.body?.queued === true);
+  check('publish skips the instant sync without GITHUB_SYNC_TOKEN', r.body?.syncing === false);
 
   r = await call(`/api/posts/${id}`);
   check('post flipped to published', r.body?.status === 'published');

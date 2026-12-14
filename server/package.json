@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "node --watch --env-file=.env src/index.js",
     "start": "node src/index.js",
-    "test": "node test/smoke.mjs"
+    "test": "node test/smoke.mjs && node test/sync-trigger.mjs"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

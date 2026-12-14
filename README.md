@@ -20,9 +20,11 @@ blog_blob/
    until you hit **Publish**.
 3. Publishing snapshots the post (final markdown + images) **in the
    database**; the `sync-content` GitHub Actions workflow then commits it to
-   this repo using GitHub's own ephemeral token — **no PAT exists anywhere**.
-   Posts go live on the next sync tick (≤30 min) or instantly via the
-   workflow's *Run workflow* button.
+   this repo using GitHub's own ephemeral token — the CMS never holds a token
+   that can write to the repo. With the optional `GITHUB_SYNC_TOKEN` (see
+   *Instant publish* below), the CMS starts that workflow the moment you
+   publish, so posts go live in about a minute. Without it, they go live on
+   the next sync tick (≤30 min) or via the workflow's *Run workflow* button.
 4. The portfolio's blog page fetches `content/posts.json` and the markdown
    from `raw.githubusercontent.com` and renders it client-side.
 
@@ -151,6 +153,23 @@ One-time setup:
 
 While the secret is missing or the free-tier API can't be woken, runs skip
 cleanly (green with a notice) — nothing breaks, the next tick retries.
+
+#### Instant publish (optional)
+
+Set **`GITHUB_SYNC_TOKEN`** on Render and every publish or unpublish starts
+`sync-content.yml` straight away:
+
+1. GitHub → Settings → Developer settings → Fine-grained tokens → *Generate
+   new token*. Repository access: **only this repo**. Permissions:
+   **Actions → Read and write**, nothing else.
+2. Paste it as the `GITHUB_SYNC_TOKEN` env var on the Render service.
+
+That permission can start and re-enable workflows. It can't read or write
+repo contents, so the commits still come only from the workflow's own
+ephemeral token. If GitHub disabled the schedule after 60 quiet days, the
+trigger re-enables it. A failed trigger never fails the publish; the
+schedule still catches it. GitHub's `raw.githubusercontent.com` cache can add
+up to 5 minutes before readers see the change.
 
 ### Publish settings
 

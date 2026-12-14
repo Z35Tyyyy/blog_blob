@@ -48,4 +48,6 @@ export interface PublishResult {
   ok: boolean;
   queued: boolean;
   slug: string;
+  /** true when the server already started the sync workflow (GITHUB_SYNC_TOKEN set) */
+  syncing?: boolean;
 }

@@ -507,14 +507,23 @@ export default function Editor({ demo }: { demo: boolean }) {
 
       {publishResult && (
         <div className="publish-banner">
-          <code>{publishResult.slug}</code> queued — goes live on the next content sync
-          (≤30 min), or{' '}
+          {publishResult.syncing ? (
+            <>
+              <code>{publishResult.slug}</code> is syncing now — live in about a minute (GitHub's
+              cache can add up to 5).{' '}
+            </>
+          ) : (
+            <>
+              <code>{publishResult.slug}</code> queued — goes live on the next content sync
+              (≤30 min), or{' '}
+            </>
+          )}
           <a
             href="https://github.com/Z35Tyyyy/blog_blob/actions/workflows/sync-content.yml"
             target="_blank"
             rel="noopener noreferrer"
           >
-            run the sync now ↗
+            {publishResult.syncing ? 'watch the sync ↗' : 'run the sync now ↗'}
           </a>
           <button className="ghost" onClick={() => setPublishResult(null)}>
             ✕
