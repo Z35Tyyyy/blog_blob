@@ -1,5 +1,20 @@
 [
   {
+    "slug": "first-app-caught-fire",
+    "title": "I Built My First App. It Caught Fire. I Moved It.",
+    "date": "2026-12-15",
+    "description": "18 days, one hackathon app, a pager that paged the wrong people, 921 failed requests on a free plan, and a one-day move to AWS. Every mistake, with receipts.",
+    "tags": [
+      "app-development",
+      "postmortem",
+      "aws",
+      "supabase",
+      "react-native"
+    ],
+    "cover": "https://raw.githubusercontent.com/Z35Tyyyy/blog_blob/main/content/images/first-app-caught-fire/01-cover-04591b34.png",
+    "readingTime": 23
+  },
+  {
     "slug": "cloudsek-hiring-ctf-writeup",
     "title": "CloudSEK Hiring CTF Writeup",
     "date": "2025-11-25",
