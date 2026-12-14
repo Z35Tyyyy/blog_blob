@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { db, getSetting } from './db.js';
 import { buildFrontmatter, localDate, readingTime, rewriteLocalImages } from './markdown.js';
 import { oid } from './posts.js';
+import { triggerSync } from './sync-trigger.js';
 
 export const publishRouter = Router();
 
@@ -27,7 +28,9 @@ function publicUrl(localUrl, slug, { owner, repo, branch }) {
  * post contributes to content/ (final markdown incl. frontmatter, plus the
  * list of images to copy out of GridFS). The sync-content GitHub Actions
  * workflow reads those snapshots via /api/export/content and reconciles the
- * repo — no GitHub credentials ever touch this server.
+ * repo. This server never holds a token that can write to the repo. With the
+ * optional GITHUB_SYNC_TOKEN it only asks GitHub to start that workflow now
+ * (see sync-trigger.js).
  */
 publishRouter.post('/:id/publish', async (req, res, next) => {
   try {
@@ -113,7 +116,9 @@ publishRouter.post('/:id/publish', async (req, res, next) => {
       }
     );
 
-    res.json({ ok: true, queued: true, slug: post.slug });
+    // a scheduled post waits for its time; the 30-minute sync releases it
+    const syncing = publishAt ? false : await triggerSync(cfg);
+    res.json({ ok: true, queued: true, slug: post.slug, syncing });
   } catch (err) {
     next(err);
   }
@@ -143,7 +148,8 @@ publishRouter.post('/:id/unpublish', async (req, res, next) => {
       }
     );
 
-    res.json({ ok: true, queued: true });
+    const syncing = await triggerSync(await publishConfig());
+    res.json({ ok: true, queued: true, syncing });
   } catch (err) {
     next(err);
   }
